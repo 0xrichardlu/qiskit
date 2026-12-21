@@ -1,0 +1,6 @@
+---
+fixes:
+  - |
+    Fixed :class:`.UnrollForLoops` raising an :exc:`AttributeError` when the body of a
+    ``for`` loop contained an ``if`` statement without an ``else`` branch.
+    See `#17875 <https://github.com/Qiskit/qiskit/issues/17875>`__.
