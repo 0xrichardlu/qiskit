@@ -26,6 +26,8 @@ from qiskit.transpiler.passes.optimization.optimize_1q_commutation import (
 )
 from qiskit.circuit.library import SXGate, PhaseGate
 from qiskit.transpiler import Target
+from qiskit.transpiler.passes import CollectCliffords
+from qiskit.quantum_info import Operator
 from test import QiskitTestCase
 
 
@@ -247,6 +249,22 @@ class TestOptimize1qSimpleCommutation(QiskitTestCase):
         oneq_counts = Counter([len(run) for run in runs])
 
         self.assertEqual(oneq_counts, Counter([5, 5, 3, 1, 5, 5]))
+
+    def test_clifford_blocker(self):
+        """Test that a Clifford operation next to a run blocks commutation instead of raising."""
+        qc = QuantumCircuit(2)
+        qc.rz(0.3, 0)
+        qc.h(0)
+        qc.cx(0, 1)
+        qc.h(0)
+        qc.rz(0.4, 0)
+
+        collected = CollectCliffords()(qc)
+        self.assertIn("clifford", collected.count_ops())
+        result = Optimize1qGatesSimpleCommutation()(collected)
+
+        self.assertEqual(result.count_ops()["clifford"], 1)
+        self.assertEqual(Operator(result), Operator(qc))
 
 
 if __name__ == "__main__":

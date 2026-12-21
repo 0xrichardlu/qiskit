@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    Fixed :class:`.Optimize1qGatesSimpleCommutation` raising an :exc:`AttributeError` when a
+    run of single-qubit gates was next to an operation that is not a gate, such as a
+    :class:`.Clifford`. Single-qubit gates are no longer moved past such operations.
+    See `#17834 <https://github.com/Qiskit/qiskit/issues/17834>`__.

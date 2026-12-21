@@ -129,12 +129,10 @@ class Optimize1qGatesSimpleCommutation(TransformationPass):
                     preindex = i
 
             commutation_rule = None
-            if (
-                preindex is not None
-                and isinstance(blocker, DAGOpNode)
-                and blocker.op.base_class in commutation_table
-            ):
-                commutation_rule = commutation_table[blocker.op.base_class][preindex]
+            # Operations that are not gates, such as Clifford, have no base_class.
+            base_class = getattr(blocker.op, "base_class", None)
+            if preindex is not None and base_class in commutation_table:
+                commutation_rule = commutation_table[base_class][preindex]
 
         if commutation_rule is not None:
             while run_clone:
