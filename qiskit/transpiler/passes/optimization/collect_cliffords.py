@@ -99,7 +99,9 @@ def _is_clifford_gate(node, matrix_based=False):
     try:
         Clifford(node.op)
         return True
-    except QiskitError:
+    except (QiskitError, TypeError):
+        # Operations that Clifford cannot be built from, such as an AnnotatedOperation,
+        # raise a TypeError.
         return False
 
 

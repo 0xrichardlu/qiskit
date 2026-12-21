@@ -15,7 +15,7 @@
 import unittest
 import numpy as np
 
-from qiskit.circuit import QuantumCircuit, Gate
+from qiskit.circuit import AnnotatedOperation, Gate, InverseModifier, QuantumCircuit
 from qiskit.circuit.library import LinearFunction, PauliGate
 from qiskit.converters import dag_to_circuit, circuit_to_dag
 from qiskit.dagcircuit import DAGOpNode
@@ -830,6 +830,18 @@ class TestCliffordPasses(QiskitTestCase):
 
         qct = PassManager(CollectCliffords(matrix_based=True)).run(qc)
         self.assertEqual(qct.count_ops()["clifford"], 1)
+
+    def test_collect_cliffords_matrix_based_annotated_operation(self):
+        """Test that matrix-based collection skips an AnnotatedOperation instead of raising."""
+        qc = QuantumCircuit(1)
+        qc.append(AnnotatedOperation(SXGate(), InverseModifier()), [0])
+        qc.h(0)
+        qc.s(0)
+
+        qct = PassManager(CollectCliffords(matrix_based=True, min_block_size=2)).run(qc)
+
+        self.assertEqual(qct.count_ops(), {"annotated": 1, "clifford": 1})
+        self.assertEqual(Operator(qct), Operator(qc))
 
     def test_plugin_unfortunate_name(self):
         """Test the synthesis is not triggered for a custom gate with the same name."""

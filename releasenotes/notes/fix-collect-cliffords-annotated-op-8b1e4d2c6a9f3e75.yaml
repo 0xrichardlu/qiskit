@@ -1,0 +1,6 @@
+---
+fixes:
+  - |
+    Fixed :class:`.CollectCliffords` with ``matrix_based=True`` raising a :exc:`TypeError`
+    on an :class:`.AnnotatedOperation`. Such operations are now left out of the collected blocks.
+    See `#17877 <https://github.com/Qiskit/qiskit/issues/17877>`__.
